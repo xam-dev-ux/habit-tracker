@@ -1,0 +1,88 @@
+export const HABIT_TRACKER_ABI = [
+  {
+    type: "constructor",
+    inputs: [{ name: "salt", type: "bytes32", internalType: "bytes32" }],
+    stateMutability: "nonpayable",
+  },
+  {
+    type: "function",
+    name: "DAY",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "MINT_PER_DAY",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "STREAK_TOKEN",
+    inputs: [],
+    outputs: [{ name: "", type: "address", internalType: "contract IB20" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "canCheckInToday",
+    inputs: [{ name: "user", type: "address", internalType: "address" }],
+    outputs: [{ name: "", type: "bool", internalType: "bool" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "checkIn",
+    inputs: [],
+    outputs: [],
+    stateMutability: "nonpayable",
+  },
+  {
+    type: "function",
+    name: "currentStreak",
+    inputs: [{ name: "user", type: "address", internalType: "address" }],
+    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "lastCheckIn",
+    inputs: [{ name: "", type: "address", internalType: "address" }],
+    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "totalCheckIns",
+    inputs: [{ name: "", type: "address", internalType: "address" }],
+    outputs: [{ name: "", type: "uint256", internalType: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "event",
+    name: "CheckedIn",
+    inputs: [
+      { name: "user", type: "address", indexed: true, internalType: "address" },
+      { name: "newStreak", type: "uint256", indexed: false, internalType: "uint256" },
+      { name: "memo", type: "bytes32", indexed: false, internalType: "bytes32" },
+    ],
+    anonymous: false,
+  },
+  {
+    type: "event",
+    name: "StreakReset",
+    inputs: [
+      { name: "user", type: "address", indexed: true, internalType: "address" },
+      { name: "lostStreak", type: "uint256", indexed: false, internalType: "uint256" },
+      { name: "daysMissed", type: "uint256", indexed: false, internalType: "uint256" },
+    ],
+    anonymous: false,
+  },
+  {
+    type: "error",
+    name: "AlreadyCheckedInToday",
+    inputs: [],
+  },
+] as const;

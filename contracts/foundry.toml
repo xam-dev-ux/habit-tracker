@@ -1,0 +1,33 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+remappings = [
+    "base-std/=lib/base-std/src/",
+    "base-std-test/=lib/base-std/test/",
+    "forge-std/=lib/forge-std/src/",
+]
+solc = "0.8.30"
+optimizer = true
+optimizer_runs = 200
+
+[profile.default.fuzz]
+runs = 256
+
+[rpc_endpoints]
+sepolia = "https://sepolia.base.org"
+vibenet = "https://rpc.vibes.base.org/"
+mainnet = "https://mainnet.base.org"
+
+# Live-precompile fork testing profile. See lib/base-std/README.md
+# ("Live precompile testing") for the full explanation: LIVE_PRECOMPILES=true
+# skips etching the Solidity mocks, and `base = true` enables native B20
+# precompile dispatch inside forge's EVM. Both are required together.
+[profile.fork.fuzz]
+runs = 10
+
+[profile.fork]
+base = true
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

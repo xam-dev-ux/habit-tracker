@@ -1,0 +1,17 @@
+# Secrets — never commit these under any name.
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Claude Code local settings can contain personal permission grants and, on this machine,
+# has previously held live API tokens — never committed.
+.claude/settings.local.json
+
+# OS/editor noise
+.DS_Store
+
+# Foundry keystores must only ever live under ~/.foundry/keystores/, never inside the repo,
+# but this is a belt-and-suspenders guard in case one is ever copied in by mistake.
+**/keystores/

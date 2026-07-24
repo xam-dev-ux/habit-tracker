@@ -1,0 +1,12 @@
+# Secrets — never commit these under any name.
+.env
+*.pem
+*.key
+
+# Compiler / test artifacts
+out/
+cache/
+broadcast/*/*/dry-run/
+
+# Foundry keystores must only ever live under ~/.foundry/keystores/, never inside the repo.
+**/keystores/
