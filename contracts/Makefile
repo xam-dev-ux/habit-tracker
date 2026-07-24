@@ -5,12 +5,12 @@ DEPLOYER := 0x8F058fE6b568D97f85d517Ac441b52B95722fDDe
 ACTIVATION_REGISTRY := 0x8453000000000000000000000000000000000001
 
 .PHONY: install build test test-fork \
-        check-keystore check-balance-sepolia check-activation-sepolia check-activation-mainnet \
+        check-keystore check-balance-sepolia check-balance-mainnet check-activation-sepolia check-activation-mainnet \
         deploy-sepolia deploy-vibenet deploy-mainnet \
         verify-sepolia
 
 install:
-	base-forge install base/base-std --no-git
+	@test -d lib/base-std && echo "lib/base-std already vendored — nothing to install" || base-forge install base/base-std --no-git
 
 build:
 	base-forge build
@@ -29,6 +29,9 @@ check-keystore:
 
 check-balance-sepolia:
 	base-cast balance $(DEPLOYER) --rpc-url $(SEPOLIA_RPC_URL)
+
+check-balance-mainnet:
+	base-cast balance $(DEPLOYER) --rpc-url $(MAINNET_RPC_URL)
 
 check-activation-sepolia:
 	base-cast call $(ACTIVATION_REGISTRY) \

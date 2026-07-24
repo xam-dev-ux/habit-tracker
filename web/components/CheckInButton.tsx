@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAccount, useReadContract, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
+import type { Hash } from "viem";
+import { useAccount, useReadContract, useWaitForTransactionReceipt, useWalletClient } from "wagmi";
 import { HABIT_TRACKER_ABI } from "@/lib/abi";
+import { BUILDER_CODE_DATA_SUFFIX } from "@/lib/builderCode";
 import { getContracts, isDeployed } from "@/lib/contracts";
 
 const DAY_SECONDS = 86400;
@@ -11,9 +13,12 @@ export function CheckInButton() {
   const { address, isConnected, chainId } = useAccount();
   const deployed = chainId !== undefined && isDeployed(chainId);
   const tracker = deployed && chainId !== undefined ? getContracts(chainId).tracker : undefined;
+  const { data: walletClient } = useWalletClient();
 
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [optimisticStreak, setOptimisticStreak] = useState<number | null>(null);
+  const [txHash, setTxHash] = useState<Hash | undefined>(undefined);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { data: canCheckIn, refetch: refetchCanCheckIn } = useReadContract({
     address: tracker,
@@ -49,7 +54,6 @@ export function CheckInButton() {
     return today - lastDay > 1;
   }, [lastCheckIn]);
 
-  const { writeContract, data: txHash, isPending, reset: resetWrite } = useWriteContract();
   const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
 
   useEffect(() => {
@@ -58,14 +62,30 @@ export function CheckInButton() {
     refetchLastCheckIn();
     refetchStreak();
     setOptimisticStreak(null);
-    resetWrite();
-  }, [isSuccess, refetchCanCheckIn, refetchLastCheckIn, refetchStreak, resetWrite]);
+    setTxHash(undefined);
+  }, [isSuccess, refetchCanCheckIn, refetchLastCheckIn, refetchStreak]);
 
-  function submit() {
-    if (!tracker) return;
+  async function submit() {
+    if (!tracker || !walletClient) return;
     setConfirmingReset(false);
     setOptimisticStreak(willReset ? 1 : Number(currentStreak ?? 0n) + 1);
-    writeContract({ address: tracker, abi: HABIT_TRACKER_ABI, functionName: "checkIn" });
+    setIsSubmitting(true);
+    try {
+      // dataSuffix (ERC-8021 Builder Code attribution) is set here rather than on a global
+      // wagmi config, since this project's wagmi version predates config-level dataSuffix
+      // support — viem's writeContract itself accepts it directly on any client.
+      const hash = await walletClient.writeContract({
+        address: tracker,
+        abi: HABIT_TRACKER_ABI,
+        functionName: "checkIn",
+        dataSuffix: BUILDER_CODE_DATA_SUFFIX,
+      });
+      setTxHash(hash);
+    } catch {
+      setOptimisticStreak(null);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleClick() {
@@ -83,7 +103,7 @@ export function CheckInButton() {
     return <p className="text-sm text-neutral-500">HabitTracker is not deployed on this network yet.</p>;
   }
 
-  const busy = isPending || isConfirming;
+  const busy = isSubmitting || isConfirming;
   const alreadyCheckedIn = canCheckIn === false;
 
   return (

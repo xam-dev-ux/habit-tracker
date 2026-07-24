@@ -12,7 +12,7 @@ Step-by-step guide to get the contracts and frontend running locally.
 
 ```bash
 cd contracts
-make install    # pulls base-std (B20 interfaces/libraries) into lib/
+make install    # no-op if lib/base-std is already vendored (it is, straight from the clone)
 make build
 ```
 

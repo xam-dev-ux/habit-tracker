@@ -12,9 +12,9 @@ interface ChainContracts {
 export const CONTRACTS: Record<number, ChainContracts> = {
   84532: {
     // Base Sepolia
-    tracker: "0x0000000000000000000000000000000000000000",
-    streakToken: "0x0000000000000000000000000000000000000000",
-    deployedAt: 0,
+    tracker: "0x85e1C4c91E52b61f8536fc4cDd0BF9948d738C21",
+    streakToken: "0xb2000000000000000000007A4838593644c49832",
+    deployedAt: 44574887,
   },
   8453: {
     // Base mainnet — filled post-Azul
