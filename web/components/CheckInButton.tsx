@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Hash } from "viem";
-import { useAccount, useReadContract, useWaitForTransactionReceipt, useWalletClient } from "wagmi";
+import { useAccount, usePublicClient, useReadContract, useWaitForTransactionReceipt, useWalletClient } from "wagmi";
 import { HABIT_TRACKER_ABI } from "@/lib/abi";
 import { BUILDER_CODE_DATA_SUFFIX } from "@/lib/builderCode";
 import { getContracts, isDeployed } from "@/lib/contracts";
@@ -14,6 +14,7 @@ export function CheckInButton() {
   const deployed = chainId !== undefined && isDeployed(chainId);
   const tracker = deployed && chainId !== undefined ? getContracts(chainId).tracker : undefined;
   const { data: walletClient } = useWalletClient();
+  const publicClient = usePublicClient();
 
   const [confirmingReset, setConfirmingReset] = useState(false);
   const [optimisticStreak, setOptimisticStreak] = useState<number | null>(null);
@@ -66,11 +67,24 @@ export function CheckInButton() {
   }, [isSuccess, refetchCanCheckIn, refetchLastCheckIn, refetchStreak]);
 
   async function submit() {
-    if (!tracker || !walletClient) return;
+    if (!tracker || !walletClient || !address || !publicClient) return;
     setConfirmingReset(false);
     setOptimisticStreak(willReset ? 1 : Number(currentStreak ?? 0n) + 1);
     setIsSubmitting(true);
     try {
+      // Estimate gas explicitly with a safety margin instead of relying on the wallet's own
+      // estimate: a mainnet checkIn() failed out-of-gas at 62598/63087 — the B20 precompile
+      // calls inside (balanceOf / mintWithMemo / burnBlocked) apparently leave less headroom
+      // than typical wallet gas-estimation heuristics assume.
+      const estimated = await publicClient.estimateContractGas({
+        address: tracker,
+        abi: HABIT_TRACKER_ABI,
+        functionName: "checkIn",
+        account: address,
+        dataSuffix: BUILDER_CODE_DATA_SUFFIX,
+      });
+      const gas = (estimated * 130n) / 100n;
+
       // dataSuffix (ERC-8021 Builder Code attribution) is set here rather than on a global
       // wagmi config, since this project's wagmi version predates config-level dataSuffix
       // support — viem's writeContract itself accepts it directly on any client.
@@ -79,6 +93,7 @@ export function CheckInButton() {
         abi: HABIT_TRACKER_ABI,
         functionName: "checkIn",
         dataSuffix: BUILDER_CODE_DATA_SUFFIX,
+        gas,
       });
       setTxHash(hash);
     } catch {
