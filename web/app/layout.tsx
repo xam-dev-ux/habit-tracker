@@ -17,6 +17,9 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: "Habit Tracker",
   description: "Daily check-in streaks, recorded onchain as a soulbound B20 Asset on Base.",
+  other: {
+    "base:app_id": "6a63c6238ce641820ba171a1",
+  },
 };
 
 export default function RootLayout({

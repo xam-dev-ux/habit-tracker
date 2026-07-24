@@ -17,10 +17,10 @@ export const CONTRACTS: Record<number, ChainContracts> = {
     deployedAt: 44574887,
   },
   8453: {
-    // Base mainnet — filled post-Azul
-    tracker: "0x0000000000000000000000000000000000000000",
-    streakToken: "0x0000000000000000000000000000000000000000",
-    deployedAt: 0,
+    // Base mainnet
+    tracker: "0x2899c627610909D7405912530197F4b0B2c8e607",
+    streakToken: "0xb200000000000000000000818f7AA8F84ba73232",
+    deployedAt: 49067123,
   },
 };
 
