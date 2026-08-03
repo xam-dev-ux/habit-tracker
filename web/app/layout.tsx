@@ -19,6 +19,8 @@ export const metadata: Metadata = {
   description: "Daily check-in streaks, recorded onchain as a soulbound B20 Asset on Base.",
   other: {
     "base:app_id": "6a63c6238ce641820ba171a1",
+    "talentapp:project_verification":
+      "f912c026b8a95ac8b1072387886ed6f792d003293b005991e41b63ab31f99146af43e15620a06c2ea58bb679cbff7c609e7428ae0255a5f4e28d66e0ff2a5cbf",
   },
 };
 
